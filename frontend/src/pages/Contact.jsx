@@ -97,7 +97,17 @@ export default function Contact() {
           <div className="map-section">
             <h3>Find Us on the Map</h3>
             <div className="map-placeholder">
-              🗺
+              <iframe 
+                width="100%" 
+                height="400" 
+                frameBorder="0" 
+                style={{ border: 0, borderRadius: '16px' }} 
+                src="https://maps.google.com/maps?q=12.913862,77.499388+(VocalLock)&z=15&output=embed"
+                allowFullScreen="" 
+                loading="lazy" 
+                referrerPolicy="no-referrer-when-downgrade"
+                title="VocalLock Location"
+              />
             </div>
           </div>
         </div>

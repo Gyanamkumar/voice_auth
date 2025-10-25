@@ -34,7 +34,7 @@ export default function LiveDashboard() {
     const stopButton = stopButtonRef.current;
     const body = document.body;
     
-    // --- All Background/Theme logic is GONE ---
+    // --- All Background/Theme logic is GONE (it's in App.jsx) ---
 
     // --- Audio Analysis Logic ---
     const accuracyCtx = accuracyCanvas.getContext('2d');
@@ -53,7 +53,6 @@ export default function LiveDashboard() {
     }
 
     async function startAudio() {
-      // ... (startAudio function: no changes) ...
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const context = new (window.AudioContext || window.webkitAudioContext)();
@@ -81,34 +80,41 @@ export default function LiveDashboard() {
     }
 
     function stopAudio() {
-      // ... (stopAudio function: no changes) ...
       if (microphoneRef.current) microphoneRef.current.disconnect();
       if (analyserRef.current) analyserRef.current.disconnect();
-      if (audioContextRef.current) audioContextRef.current.close();
+      if (audioContextRef.current) {
+        audioContextRef.current.close().catch(e => console.error("Error closing audio context", e));
+      }
       isAnalyzingRef.current = false;
-      startButton.style.display = 'inline-block';
-      stopButton.style.display = 'none';
+      
+      // Check if elements exist before updating
+      if (startButton) startButton.style.display = 'inline-block';
+      if (stopButton) stopButton.style.display = 'none';
+      
       accuracyData = [];
       wavelengthData = [];
+      
       [accuracyCtx, wavelengthCtx].forEach(ctx => {
         if(ctx) ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       });
       if(accuracyValue) accuracyValue.textContent = '0.00%';
       if(wavelengthValue) wavelengthValue.textContent = '0.00 nm';
+      
       cancelAnimationFrame(animationFrameRefs.current.accuracy);
       cancelAnimationFrame(animationFrameRefs.current.wavelength);
     }
 
     function drawAccuracy() {
-      // ... (drawAccuracy function: no changes) ...
-      if (!isAnalyzingRef.current) return;
+      if (!isAnalyzingRef.current || !accuracyCtx) return;
       const colors = getThemeColors();
       accuracyCtx.canvas.width = accuracyCanvas.clientWidth;
       accuracyCtx.canvas.height = accuracyCanvas.clientHeight;
       const accuracy = (Math.random() * (0.95 - 0.85) + 0.85).toFixed(2);
       accuracyData.push(parseFloat(accuracy));
       if (accuracyData.length > maxDataPoints) accuracyData.shift();
-      accuracyValue.textContent = `${accuracy}%`;
+      
+      if(accuracyValue) accuracyValue.textContent = `${accuracy}%`;
+      
       accuracyCtx.fillStyle = colors.bg;
       accuracyCtx.fillRect(0, 0, accuracyCanvas.width, accuracyCanvas.height);
       accuracyCtx.beginPath();
@@ -126,8 +132,7 @@ export default function LiveDashboard() {
     }
 
     function drawWavelength() {
-      // ... (drawWavelength function: no changes) ...
-      if (!isAnalyzingRef.current || !analyserRef.current) return;
+      if (!isAnalyzingRef.current || !analyserRef.current || !wavelengthCtx) return;
       const analyser = analyserRef.current;
       const colors = getThemeColors();
       wavelengthCtx.canvas.width = wavelengthCanvas.clientWidth;
@@ -142,7 +147,9 @@ export default function LiveDashboard() {
       const wavelength = frequency > 0 ? (speedOfSound / frequency * 1e9).toFixed(2) : 0.00;
       wavelengthData.push(parseFloat(wavelength));
       if (wavelengthData.length > maxDataPoints) wavelengthData.shift();
-      wavelengthValue.textContent = `${wavelength} nm`;
+      
+      if(wavelengthValue) wavelengthValue.textContent = `${wavelength} nm`;
+      
       wavelengthCtx.fillStyle = colors.bg;
       wavelengthCtx.fillRect(0, 0, wavelengthCanvas.width, wavelengthCanvas.height);
       wavelengthCtx.beginPath();
@@ -159,8 +166,9 @@ export default function LiveDashboard() {
       animationFrameRefs.current.wavelength = requestAnimationFrame(drawWavelength);
     }
 
-    startButton.addEventListener('click', startAudio);
-    stopButton.addEventListener('click', stopAudio);
+    // Add event listeners only if elements exist
+    if (startButton) startButton.addEventListener('click', startAudio);
+    if (stopButton) stopButton.addEventListener('click', stopAudio);
 
     const observer = new MutationObserver(() => {
       if (isAnalyzingRef.current) {
@@ -173,8 +181,8 @@ export default function LiveDashboard() {
     return () => {
       // Cleanup
       stopAudio();
-      startButton.removeEventListener('click', startAudio);
-      stopButton.removeEventListener('click', stopAudio);
+      if (startButton) startButton.removeEventListener('click', startAudio);
+      if (stopButton) stopButton.removeEventListener('click', stopAudio);
       observer.disconnect();
     };
   }, []); // Runs once on mount
@@ -183,7 +191,6 @@ export default function LiveDashboard() {
     // No more <canvas> or <gradient-bg>
     <div>
       <section className="dashboard-hero">
-        {/* ... (hero content) ... */}
          <div className="container">
           <h1>
             Real-Time Voice
@@ -194,9 +201,8 @@ export default function LiveDashboard() {
       </section>
 
       <section className="dashboard-content">
-        {/* ... (glass card with buttons) ... */}
         <div className="container">
-          <div className="glass-card">
+          <div className="glass-card visible">
             <h2>Voice Input Controls</h2>
             <a id="startButton" className="cta-button" ref={startButtonRef}>Start Analysis</a>
             <a 
@@ -208,7 +214,6 @@ export default function LiveDashboard() {
               Stop Analysis
             </a>
           </div>
-        {/* ... (dashboard grid with charts) ... */}
           <div className="dashboard-grid">
             <div className="chart-card">
               <h3>Voice accuracy</h3>

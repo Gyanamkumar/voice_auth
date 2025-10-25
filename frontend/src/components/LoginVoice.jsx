@@ -1,6 +1,7 @@
 // src/components/LoginVoice.jsx
 import React, { useState, useRef } from 'react';
 import api from '../services/api'; // Import your API service
+import { verifyUser } from '../services/api';
 
 import styles from './LoginVoice.module.css';
 import cardStyles from './Card.module.css';
@@ -71,6 +72,8 @@ export default function LoginVoice() {
       // Assuming error response is { error: 'Spoof detected' }
       setStatus(`Verification Failed: ${error.response?.data?.error || 'Unknown error'}`);
     }
+    const userId = 'user123';
+    const data = await verifyUser(userId, audioBlob);
   };
 
   return (

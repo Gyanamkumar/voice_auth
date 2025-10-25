@@ -2,6 +2,7 @@
 import React, { useEffect, useRef } from 'react'; // Import useEffect and useRef
 import { Routes, Route, Link } from 'react-router-dom';
 import Home from './pages/Home';
+import Landing from './pages/Landing';
 import Analytics from './pages/Analytics';
 import Settings from './pages/Settings';
 import Contact from './pages/Contact';
@@ -121,6 +122,7 @@ function App() {
           <div className={styles.navLinksContainer}> 
             <Link to="/" className={styles.navLink}>Home</Link>
             <Link to="/analytics" className={styles.navLink}>Analytics</Link>
+            <Link to="/app" className={styles.navLink}>App</Link>
             <Link to="/settings" className={styles.navLink}>Settings</Link>
             <Link to="/contact" className={styles.navLink}>Contact</Link>
             <Link to="/dashboard" className={styles.navLink}>Dashboard</Link>
